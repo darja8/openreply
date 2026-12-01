@@ -69,7 +69,7 @@ describe("sign-in allowlist", () => {
 
   it("ignores case and surrounding whitespace on both sides", () => {
     vi.stubEnv("ALLOWED_EMAILS", "  Owner@Example.com , team@example.com ");
-    expect(isEmailAllowedToSignIn("OWNER@example.COM")).toBe(true);
+    expect(isEmailAllowedToSignIn("  OWNER@example.COM  ")).toBe(true);
   });
 
   it("rejects a missing address when the list is set", () => {

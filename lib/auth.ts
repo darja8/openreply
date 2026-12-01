@@ -33,8 +33,15 @@ export const authConfig = {
   callbacks: {
     // Runs before the magic link is sent, so a blocked address never receives
     // one, and again when the link is verified.
-    async signIn({ user }) {
-      return isEmailAllowedToSignIn(user?.email);
+    async signIn({ user, email }) {
+      const allowed = isEmailAllowedToSignIn(user?.email);
+      if (!allowed) {
+        console.warn("[auth] Email allowlist denied sign-in", {
+          phase: email?.verificationRequest ? "request" : "callback",
+          hasEmail: Boolean(user?.email?.trim()),
+        });
+      }
+      return allowed;
     },
     async session({ session, user }) {
       if (session.user) {

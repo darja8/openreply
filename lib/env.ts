@@ -124,8 +124,7 @@ export function isEmailAllowedToSignIn(
     .filter(Boolean);
 
   if (allowed.length === 0) return true;
-  if (!email) return false;
-  return allowed.includes(email.toLowerCase());
+  return allowed.includes(email?.trim().toLowerCase() ?? "");
 }
 
 export const serverEnvSchema = z.object({
