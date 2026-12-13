@@ -207,7 +207,7 @@ async function recoverOpeningButton(
       commenterId: message.senderId,
       status: "SENT",
       dmSentAt: {
-        gte: new Date(message.at - 24 * 60 * 60 * 1000),
+        gte: new Date(message.at - 7 * 24 * 60 * 60 * 1000),
         lte: new Date(message.at),
       },
       automation: {
