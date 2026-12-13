@@ -705,6 +705,47 @@ export async function getConversationMessages(
   return data.messages?.data ?? [];
 }
 
+/**
+ * The most recently updated conversations with their latest few messages, in
+ * one small request. Used by the DM polling sweep, which only needs what
+ * changed in the last few minutes: asking for a short page keeps Meta's
+ * message expansion fast on busy inboxes, where the full 50-conversation inbox
+ * read can time out. A page Meta rejects with code 1 (a broken expansion) or
+ * that times out is retried once at a smaller size.
+ */
+export async function getRecentConversationMessages(
+  auth: MetaAuth,
+  igUserId: string,
+  { conversations = 15, messagesPer = 5 }: { conversations?: number; messagesPer?: number } = {}
+): Promise<InstagramConversation[]> {
+  const accessToken = tokenOf(auth);
+  async function read(limit: number): Promise<InstagramConversation[]> {
+    const url = new URL(`${instagramGraphBase(auth)}/${igUserId}/conversations`);
+    url.searchParams.set("platform", "instagram");
+    url.searchParams.set(
+      "fields",
+      `updated_time,messages.limit(${messagesPer}){id,created_time,from,message}`
+    );
+    url.searchParams.set("limit", String(limit));
+    const page = await handleResponse<{ data?: InstagramConversation[] }>(
+      await fetch(url.toString(), {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        signal: AbortSignal.timeout(25_000),
+      })
+    );
+    return page.data ?? [];
+  }
+  try {
+    return await read(conversations);
+  } catch (error) {
+    const retriable =
+      (error instanceof MetaApiError && error.code === 1) ||
+      (error instanceof Error && error.name === "TimeoutError");
+    if (!retriable || conversations <= 5) throw error;
+    return read(5);
+  }
+}
+
 // A Unified login token belongs to the client business's system user, not to
 // one Instagram account, and one login can grant several. They are the assets
 // the client assigned during login. In practice this comes back empty unless
