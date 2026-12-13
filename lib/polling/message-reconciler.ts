@@ -221,7 +221,13 @@ async function recoverOpeningButton(
 
   const matching = new Map(
     logs
-      .filter(log => /^\d+$/.test(log.commentId))
+      .filter(log =>
+        /^\d+$/.test(log.commentId) ||
+        (
+          log.commentId.startsWith("dm:") &&
+          log.commentText.startsWith("[OPENING_DM] ")
+        )
+      )
       .filter(log => {
         const label = log.automation.openingDmButtonLabel;
         return Boolean(label) &&
