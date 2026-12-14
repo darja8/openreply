@@ -399,6 +399,8 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
     if (!dmMessage.trim()) return setError(t("Add the DM with the link."));
     if (openingDmEnabled && (!openingDmMessage.trim() || !openingDmButtonLabel.trim()))
       return setError(t("Your opening DM needs a message and a button label."));
+    if (publicReplyEnabled && !publicReplyMessages.some((message) => message.trim()))
+      return setError(t("Add at least one public reply."));
 
     setSaving(true);
 

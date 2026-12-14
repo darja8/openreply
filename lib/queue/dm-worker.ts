@@ -5,6 +5,7 @@ import {
   isDeliveryUnconfirmed,
 } from "@/lib/instagram/delivery-errors";
 import { claimCommentDelivery, MAX_COMMENT_SEND_ATTEMPTS } from "./comment-delivery";
+import { choosePublicReply } from "./public-replies";
 import { createHash } from "node:crypto";
 import { UnrecoverableError, Worker, type Job } from "bullmq";
 import {
@@ -574,7 +575,8 @@ async function processComment(job: Job<ProcessCommentJob>): Promise<void> {
       await claimCommentDelivery(automation.id, commentId, "public")
     ) {
       try {
-        const chosen = replyPool[Math.floor(Math.random() * replyPool.length)];
+        const chosen = choosePublicReply(replyPool);
+        if (!chosen) throw new Error("Public reply pool is empty");
         const publicReply = renderMessageWithTracking({
           message: chosen,
           commenterName,
